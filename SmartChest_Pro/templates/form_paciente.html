@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Registro de Paciente - SmartChest</title>
+</head>
+<body class="bg-slate-50">
+    <div class="flex h-screen overflow-hidden">
+        
+        <aside class="w-64 h-full flex-shrink-0">
+            {% include 'sidebar.html' %}
+        </aside>
+
+        <main class="flex-1 p-8 overflow-y-auto">
+            <div class="max-w-4xl mx-auto pb-12">
+                <header class="mb-8">
+                    <a href="{{ url_for('pacientes.gestionar') }}" class="text-blue-600 font-bold text-sm flex items-center gap-2 mb-2 hover:text-blue-800 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke-width="2"/></svg> 
+                        Volver al Directorio
+                    </a>
+                    <h2 class="text-3xl font-bold text-slate-800">{{ 'Editar' if paciente else 'Registrar' }} Paciente</h2>
+                    <p class="text-slate-500 text-sm">Complete la ficha clínica del paciente. El acceso al sistema se generará automáticamente.</p>
+                </header>
+
+                <form action="{{ url_for('pacientes.guardar') }}" method="POST" class="bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        
+                        <div>
+                            <label class="block text-xs font-black text-slate-400 uppercase mb-2 tracking-wider">Cédula / ID Clínico</label>
+                            <input type="text" name="id_paciente" value="{{ paciente.id_paciente if paciente else '' }}" 
+                                {% if paciente %}readonly class="w-full p-3 bg-slate-100 border border-slate-200 rounded-xl outline-none text-slate-500 cursor-not-allowed" {% else %} class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all"{% endif %} required>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-black text-slate-400 uppercase mb-2 tracking-wider">Estado Civil</label>
+                            <select name="estado_civil" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all">
+                                <option value="Soltero/a" {{ 'selected' if paciente and paciente.estado_civil == 'Soltero/a' }}>Soltero/a</option>
+                                <option value="Casado/a" {{ 'selected' if paciente and paciente.estado_civil == 'Casado/a' }}>Casado/a</option>
+                                <option value="Divorciado/a" {{ 'selected' if paciente and paciente.estado_civil == 'Divorciado/a' }}>Divorciado/a</option>
+                                <option value="Viudo/a" {{ 'selected' if paciente and paciente.estado_civil == 'Viudo/a' }}>Viudo/a</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-black text-slate-400 uppercase mb-2 tracking-wider">Nombres Completos</label>
+                            <input type="text" name="nombre" value="{{ paciente.nombre if paciente else '' }}" required
+                                class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-black text-slate-400 uppercase mb-2 tracking-wider">Apellidos Completos</label>
+                            <input type="text" name="apellido" value="{{ paciente.apellido if paciente else '' }}" required
+                                class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-black text-slate-400 uppercase mb-2 tracking-wider">Fecha de Nacimiento</label>
+                            <input type="date" name="fecha_nacimiento" value="{{ paciente.fecha_nacimiento if paciente else '' }}"
+                                class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-black text-slate-400 uppercase mb-2 tracking-wider">Género</label>
+                            <select name="genero" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all">
+                                <option value="M" {{ 'selected' if paciente and paciente.genero == 'M' }}>Masculino</option>
+                                <option value="F" {{ 'selected' if paciente and paciente.genero == 'F' }}>Femenino</option>
+                                <option value="O" {{ 'selected' if paciente and paciente.genero == 'O' }}>Otro</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-black text-slate-400 uppercase mb-2 tracking-wider">Teléfono de Contacto</label>
+                            <input type="text" name="telefono" value="{{ paciente.telefono if paciente else '' }}"
+                                class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-black text-slate-400 uppercase mb-2 tracking-wider">Email</label>
+                            <input type="email" name="email" value="{{ paciente.email if paciente else '' }}"
+                                class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all">
+                        </div>
+                    </div>
+
+                    <div class="mt-6">
+                        <label class="block text-xs font-black text-slate-400 uppercase mb-2 tracking-wider">Dirección Domiciliaria</label>
+                        <textarea name="direccion" rows="3" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all">{{ paciente.direccion if paciente else '' }}</textarea>
+                    </div>
+
+                    <div class="mt-8 pt-6 border-t border-slate-100 flex justify-end">
+                        <button type="submit" class="bg-blue-600 text-white px-10 py-4 rounded-2xl font-bold shadow-lg shadow-blue-100 hover:bg-blue-700 hover:-translate-y-1 transition-all active:scale-95 uppercase text-sm tracking-widest">
+                            {{ 'Actualizar Expediente' if paciente else 'Finalizar Registro' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

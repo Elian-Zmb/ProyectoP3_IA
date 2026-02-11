@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Bandeja de Solicitudes - SmartChest</title>
+</head>
+<body class="bg-slate-50 overflow-hidden">
+    <div class="flex h-screen w-full">
+        
+        <aside class="w-64 h-full flex-shrink-0 bg-slate-900">
+            {% include 'sidebar.html' %}
+        </aside>
+
+        <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <header class="p-8 bg-white border-b border-slate-100">
+                <h2 class="text-3xl font-black text-slate-800 tracking-tight">Bandeja de Solicitudes</h2>
+                <p class="text-slate-500 text-sm">Gestión de flujo de trabajo médico y triaje por IA</p>
+            </header>
+
+            <section class="flex-1 p-8 overflow-y-auto">
+                <div class="bg-white rounded-[2rem] shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50/50 border-b border-slate-100">
+                                <tr>
+                                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Paciente</th>
+                                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Fecha Solicitud</th>
+                                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Mensaje Paciente</th>
+                                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Estado</th>
+                                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-50">
+                                {% for s in solicitudes %}
+                                <tr class="hover:bg-blue-50/30 transition-colors">
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-black">
+                                                {{ s.paciente[0] if s.paciente else 'P' }}
+                                            </div>
+                                            <span class="font-bold text-slate-700 text-sm">{{ s.paciente }}</span>
+                                        </div>
+                                    </td>
+
+                                    <td class="px-6 py-4 text-sm text-slate-500 font-medium">
+                                        {{ s.fecha_solicitud.strftime('%d/%m/%Y %H:%M') if s.fecha_solicitud else '---' }}
+                                    </td>
+
+                                    <td class="px-6 py-4">
+                                        <p class="text-xs text-slate-500 italic max-w-[200px] truncate" title="{{ s.mensaje_paciente }}">
+                                            {{ s.mensaje_paciente if s.mensaje_paciente else 'Sin mensaje' }}
+                                        </p>
+                                    </td>
+
+                                    <td class="px-6 py-4">
+                                        <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter 
+                                            {% if s.estado == 'Pendiente' %} bg-amber-100 text-amber-600 
+                                            {% elif s.estado == 'Procesado' %} bg-emerald-100 text-emerald-600 
+                                            {% else %} bg-slate-100 text-slate-500 {% endif %}">
+                                            {{ s.estado }}
+                                        </span>
+                                    </td>
+
+                                    <td class="px-6 py-4 text-center">
+                                        <div class="flex justify-center gap-2">
+                                            {% if s.estado == 'Pendiente' %}
+                                                <a href="{{ url_for('analizar_solicitud_directa', id_solicitud=s.id_solicitud) }}" 
+                                                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition font-bold shadow-md shadow-blue-100">
+                                                    Analizar IA
+                                                </a>
+                                            {% else %}
+                                                <a href="{{ url_for('reporte', id_paciente=s.id_paciente) }}" 
+                                                   class="bg-emerald-100 text-emerald-700 hover:bg-emerald-200 px-4 py-2 rounded-lg text-sm transition font-bold flex items-center gap-2 border border-emerald-200">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" stroke-width="2"/></svg>
+                                                    Ver Reporte
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="py-20 text-center">
+                                        <div class="bg-slate-50 w-16 h-16 rounded-3xl flex items-center justify-center mx-auto mb-4">
+                                            <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0a2 2 0 01-2 2H6a2 2 0 01-2-2m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" stroke-width="2"/></svg>
+                                        </div>
+                                        <p class="text-slate-400 font-bold text-sm">No hay solicitudes en la bandeja</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

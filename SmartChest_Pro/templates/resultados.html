@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>SmartChest - Diagnóstico Final</title>
+    <style>
+        @media print {
+            .no-print, #sidebar-container { display: none !important; }
+            body { background: white; padding: 0; }
+            .shadow-xl { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
+            main { padding: 0 !important; }
+        }
+        .heatmap-overlay { mix-blend-mode: screen; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden bg-[#f8fafc]">
+
+    {% include 'sidebar.html' %}
+
+    <main class="flex-1 overflow-y-auto p-6 lg:p-10">
+        
+        <div class="max-w-5xl mx-auto flex justify-end gap-3 mb-8 no-print">
+            <button onclick="window.print()" class="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-slate-600 text-sm font-bold hover:bg-slate-50 transition shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" stroke-width="2"/></svg>
+                Imprimir
+            </button>
+            <a href="/nuevo-analisis" class="flex items-center gap-2 px-6 py-2.5 bg-[#1e40af] text-white rounded-xl text-sm font-bold hover:bg-blue-800 transition shadow-lg shadow-blue-100">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-width="2.5" stroke-linecap="round"></path></svg>
+                Nuevo Análisis
+            </a>
+        </div>
+
+        <div class="max-w-5xl mx-auto bg-white rounded-[2.5rem] border border-slate-100 shadow-xl p-10 lg:p-16">
+            
+            <div class="flex justify-between items-start mb-12">
+                <div class="flex items-center gap-3 text-[#1e40af]">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    <h1 class="text-3xl font-black tracking-tight">SmartChest</h1>
+                </div>
+                <div class="text-right">
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em]">Referencia Médica</p>
+                    <p class="text-sm font-mono font-bold text-slate-700">#{{ res.get('id_paciente', 'N/A') }}</p>
+                </div>
+            </div>
+
+            <div class="mb-12">
+                <h3 class="text-sm font-black text-slate-400 mb-6 uppercase tracking-widest">Veredicto de Inteligencia Artificial (Multiclase)</h3>
+                <div class="{% if 'Normal' in res.get('diagnostico', '') %}bg-green-50 border-green-200 text-green-700{% else %}bg-orange-50 border-orange-200 text-orange-700{% endif %} border-2 rounded-[2rem] p-8 flex justify-between items-center shadow-inner">
+                    <div>
+                        <p class="text-4xl font-black tracking-tight">{{ res.get('diagnostico', 'Procesando...') }}</p>
+                        <p class="text-xs opacity-80 font-bold mt-1 uppercase tracking-widest">Análisis: Red Neuronal Profunda + Grad-CAM</p>
+                    </div>
+                    <div class="{% if 'Normal' in res.get('diagnostico', '') %}bg-green-600{% else %}bg-orange-600{% endif %} text-white px-6 py-3 rounded-2xl font-black text-xl shadow-lg">
+                        {{ res.get('confianza', 0) }}%
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                <div>
+                    <h3 class="text-xs font-black text-slate-400 mb-4 uppercase tracking-widest text-center">Radiografía Original (CLAHE)</h3>
+                    <div class="rounded-[2rem] overflow-hidden border-4 border-slate-100 shadow-xl bg-slate-900">
+                        <img src="{{ url_for('static', filename='uploads/' ~ session.get('archivo_nombre', 'placeholder.jpg')) }}" 
+                            class="w-full rounded-xl" 
+                            alt="Radiografía Original">
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xs font-black text-blue-500 mb-4 uppercase tracking-widest text-center">Mapa de Calor (Grad-CAM)</h3>
+                    <div class="rounded-[2rem] overflow-hidden border-4 border-blue-100 shadow-xl bg-slate-900 relative">
+                        <img src="{{ url_for('static', filename='uploads/heatmap_' ~ session.get('archivo_nombre', 'placeholder.jpg')) }}" 
+                            class="w-full rounded-xl" 
+                            alt="Mapa de Calor IA">
+                        <div class="absolute bottom-4 right-4 bg-blue-900/80 text-white text-[9px] px-3 py-1 rounded-full backdrop-blur-sm">
+                            Foco de Activación IA
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+                <div class="bg-slate-50 p-6 rounded-[1.5rem] border border-slate-100">
+                    <h4 class="text-xs font-black text-slate-400 mb-3 uppercase tracking-widest">Interpretación del Modelo</h4>
+                    <p class="text-sm text-slate-600 leading-relaxed font-medium">
+                        {% if 'Normal' in res.get('diagnostico', '') %}
+                            Campos pulmonares con transparencia adecuada. Ausencia de infiltrados o derrames significativos.
+                        {% else %}
+                            Se detectan anomalías en la densidad del parénquima. El mapa de calor resalta las zonas de interés clínico para el diagnóstico de <strong>{{ res.diagnostico }}</strong>.
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-[1.5rem] border border-slate-100">
+                    <h4 class="text-xs font-black text-slate-400 mb-3 uppercase tracking-widest">Protocolo Sugerido</h4>
+                    <p class="text-sm text-slate-800 font-bold leading-relaxed">
+                        {% if 'Normal' in res.get('diagnostico', '') %}
+                            ✅ Registrar en historial y dar de alta del módulo IA.
+                        {% else %}
+                            ⚠️ Correlación clínica necesaria. El mapa Grad-CAM sugiere revisión focalizada en las zonas resaltadas.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <footer class="pt-8 border-t border-slate-100 text-[10px] text-slate-400 text-center leading-loose">
+                <p class="font-bold uppercase tracking-widest">SmartChest Medical IA Framework V2.0 - IA Explicable</p>
+                <p>Este reporte es una ayuda diagnóstica automatizada. La decisión final recae en el especialista médico.</p>
+            </footer>
+        </div>
+    </main>
+</body>
+</html>

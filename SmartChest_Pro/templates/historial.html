@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>SmartChest - Historial</title>
+</head>
+<body class="flex h-screen overflow-hidden bg-[#f8fafc]">
+
+    {% include 'sidebar.html' %}
+
+    <main class="flex-1 overflow-y-auto p-8">
+        <header class="mb-10 flex justify-between items-end">
+            <div>
+                <h2 class="text-4xl font-bold text-slate-800 tracking-tight">Historial Médico</h2>
+                <p class="text-slate-400 mt-1">Registros clínicos procesados por el modelo Multimodal V2</p>
+            </div>
+            <button onclick="location.reload()" class="p-3 bg-white border border-slate-200 rounded-xl text-slate-400 hover:text-blue-600 hover:border-blue-100 transition shadow-sm">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-width="2" stroke-linecap="round"></path></svg>
+            </button>
+        </header>
+
+        <div class="flex gap-4 mb-8">
+            <button class="px-6 py-2.5 bg-slate-800 text-white rounded-xl text-xs font-bold shadow-lg shadow-slate-200">Todos</button>
+            <button class="px-6 py-2.5 bg-white text-slate-500 border border-slate-100 rounded-xl text-xs font-bold hover:bg-slate-50 transition">Críticos</button>
+            <button class="px-6 py-2.5 bg-white text-slate-500 border border-slate-100 rounded-xl text-xs font-bold hover:bg-slate-50 transition">Normales</button>
+        </div>
+
+        <div class="bg-white rounded-[2rem] shadow-sm border border-slate-100 overflow-hidden">
+            <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-50/50 border-b border-slate-100">
+                    <tr>
+                        <th class="px-8 py-5 text-slate-500 font-bold text-[10px] uppercase tracking-[0.15em]">ID Paciente</th>
+                        <th class="px-8 py-5 text-slate-500 font-bold text-[10px] uppercase tracking-[0.15em]">Nombre del Paciente</th>
+                        <th class="px-8 py-5 text-slate-500 font-bold text-[10px] uppercase tracking-[0.15em]">Fecha de Análisis</th>
+                        <th class="px-8 py-5 text-slate-500 font-bold text-[10px] uppercase tracking-[0.15em]">Diagnóstico IA</th>
+                        <th class="px-8 py-5 text-slate-500 font-bold text-[10px] uppercase tracking-[0.15em]">Confianza</th>
+                        <th class="px-8 py-5 text-slate-500 font-bold text-[10px] uppercase tracking-[0.15em]">Acción</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for registro in historial %}
+                    <tr class="hover:bg-blue-50/30 transition group">
+                        <td class="px-8 py-6">
+                            <span class="font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg text-xs">#{{ registro.id_paciente }}</span>
+                        </td>
+                        
+                        <td class="px-8 py-6">
+                            <div class="flex flex-col">
+                                <span class="text-slate-800 font-bold text-sm">{{ registro.nombre_paciente }}</span>
+                                <span class="text-[10px] text-slate-400 uppercase font-medium">Paciente Registrado</span>
+                            </div>
+                        </td>
+                        
+                        <td class="px-8 py-6 text-slate-500 text-sm font-medium">
+                            {{ registro.fecha.strftime('%d %b, %Y') }}
+                            <span class="block text-[10px] text-slate-400">{{ registro.fecha.strftime('%H:%M') }}</span>
+                        </td>
+                        
+                        <td class="px-8 py-6">
+                            <span class="px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border {{ registro.clase_alerta }}">
+                                {{ registro.resultado_ia }}
+                            </span>
+                        </td>
+                        
+                        <td class="px-8 py-6">
+                            <div class="flex items-center gap-3">
+                                <div class="w-20 bg-slate-100 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-blue-600 h-full transition-all duration-1000" style="width: {{ registro.porcentaje_confianza }}%"></div>
+                                </div>
+                                <span class="text-slate-800 font-black text-xs">{{ registro.porcentaje_confianza }}%</span>
+                            </div>
+                        </td>
+                        
+                        <td class="px-8 py-6">
+                            <a href="{{ url_for('reporte', id_paciente=registro.id_paciente) }}" 
+                               class="inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-[11px] font-bold hover:bg-blue-600 hover:text-white hover:border-blue-600 hover:shadow-lg hover:shadow-blue-200 transition-all duration-300 active:scale-95">
+                                Ver Reporte
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="px-8 py-24 text-center">
+                            <div class="bg-slate-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-10 h-10 text-slate-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                            </div>
+                            <h3 class="text-slate-800 font-bold">Sin registros</h3>
+                            <p class="text-slate-400 text-sm">No se han realizado diagnósticos médicos aún.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

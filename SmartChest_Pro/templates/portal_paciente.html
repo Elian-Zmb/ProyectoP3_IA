@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>SmartChest - Mi Salud</title>
+    <style>
+        .card-shadow { box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03); }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden bg-[#f8fafc]">
+    
+    {% include 'sidebar.html' %}
+
+    <main class="flex-1 overflow-y-auto p-8">
+        <header class="max-w-5xl mx-auto mb-10">
+            <h2 class="text-4xl font-bold text-slate-800">Mi Salud</h2>
+            <p class="text-slate-400 mt-1">Hola, {{ current_user.nombre_completo }}. Estos son tus resultados registrados.</p>
+        </header>
+
+        <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="bg-white p-8 rounded-[2rem] border-2 border-blue-50 card-shadow">
+                <h3 class="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="2"></path></svg>
+                    Último Resultado
+                </h3>
+                
+                {% if stats.recientes %}
+                <div class="text-center p-8 bg-blue-50 rounded-[1.5rem] border border-blue-100">
+                    <span class="text-blue-600 font-bold uppercase text-[10px] tracking-[0.2em]">Estado Detectado por IA</span>
+                    <h4 class="text-3xl font-black text-blue-900 mt-2">{{ stats.recientes[0][2] }}</h4>
+                    
+                    <p class="text-slate-500 mt-4 text-sm font-medium">
+                        Analizado el {{ stats.recientes[0][1].strftime('%d/%m/%Y') }}
+                    </p>
+                    
+                    <div class="mt-6 p-3 bg-white rounded-xl text-xs text-slate-500 font-semibold inline-block border border-blue-100">
+                        Confianza del sistema: {{ stats.recientes[0][3] }}%
+                    </div>
+
+                    <a href="/reporte" class="mt-8 block w-full bg-blue-600 text-white py-4 rounded-xl font-bold hover:bg-blue-700 transition shadow-lg shadow-blue-100">
+                        Ver Reporte Detallado
+                    </a>
+                </div>
+                {% else %}
+                <div class="py-16 text-center">
+                    <div class="bg-slate-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="2"></path></svg>
+                    </div>
+                    <p class="text-slate-400 italic">No tienes análisis previos registrados aún.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-white p-8 rounded-[2rem] border border-slate-100 card-shadow">
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Historial Completo</h3>
+                    <p class="text-slate-400 text-sm mb-6">Accede a todas tus radiografías y diagnósticos pasados almacenados en SQL Server.</p>
+                    
+                    <a href="/historial" class="flex items-center justify-between p-5 bg-slate-50 rounded-2xl hover:bg-blue-50 hover:text-blue-700 transition group">
+                        <span class="font-bold text-slate-700 group-hover:text-blue-700">Explorar mis estudios</span>
+                        <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13 7l5 5m0 0l-5 5m5-5H6" stroke-width="2"></path></svg>
+                    </a>
+                </div>
+
+                <div class="bg-slate-800 p-8 rounded-[2rem] text-white card-shadow">
+                    <h3 class="font-bold mb-2">¿Necesitas ayuda?</h3>
+                    <p class="text-slate-400 text-sm mb-4">Si tienes dudas sobre tus resultados, contacta a tu especialista asignado.</p>
+                    <button class="text-sm font-bold text-blue-400 hover:text-blue-300">Contactar Soporte Médico →</button>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

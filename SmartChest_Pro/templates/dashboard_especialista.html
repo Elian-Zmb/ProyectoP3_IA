@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <title>SmartChest - Panel Médico</title>
+    <style>
+        .card-shadow { box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03); }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden bg-[#f8fafc]">
+    
+    {% include 'sidebar.html' %}
+
+    <main class="flex-1 overflow-y-auto p-8">
+        <header class="flex justify-between items-start mb-10">
+            <div>
+                <h2 class="text-4xl font-bold text-slate-800">Panel Médico</h2>
+                <p class="text-slate-400 mt-1">Bienvenido, {{ current_user.nombre }}</p>
+            </div>
+            <a href="{{ url_for('nuevo_analisis') }}" class="bg-[#1e40af] text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-blue-800 transition shadow-lg shadow-blue-100">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 4v16m8-8H4" stroke-width="2" stroke-linecap="round"></path>
+                </svg>
+                <span>Nuevo Análisis</span>
+            </a>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <div class="bg-white p-6 rounded-[1.5rem] card-shadow border border-slate-100">
+                <h3 class="text-3xl font-bold text-slate-800">{{ stats.total }}</h3>
+                <p class="text-slate-400 text-sm mt-1">Diagnósticos Totales</p>
+            </div>
+            <div class="bg-white p-6 rounded-[1.5rem] card-shadow border border-slate-100">
+                <h3 class="text-3xl font-bold text-green-600">{{ stats.normal }}</h3>
+                <p class="text-slate-400 text-sm mt-1">Casos Normales</p>
+            </div>
+            <div class="bg-white p-6 rounded-[1.5rem] card-shadow border border-slate-100">
+                <h3 class="text-3xl font-bold text-orange-600">{{ stats.positivos }}</h3>
+                <p class="text-slate-400 text-sm mt-1">Casos Positivos</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="bg-white p-8 rounded-[1.5rem] card-shadow border border-slate-100">
+                <h3 class="text-xl font-bold text-slate-800 mb-6">Estadísticas Clínicas</h3>
+                <div class="relative h-[300px]">
+                    <canvas id="medicalChart"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-[1.5rem] card-shadow border border-slate-100">
+                <h3 class="text-xl font-bold text-slate-800 mb-6">Diagnósticos Recientes</h3>
+                <div class="space-y-4">
+                    {% for row in stats.recientes %}
+                    <div class="flex justify-between items-center p-4 bg-slate-50 rounded-2xl border-l-4 {% if 'Normal' not in row[2] %}border-orange-500{% else %}border-green-500{% endif %}">
+                        <div>
+                            <p class="font-bold text-slate-800">Paciente: {{ row[0] }}</p>
+                            <p class="text-xs text-slate-400">{{ row[1].strftime('%d/%m/%Y %H:%M') }}</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="font-bold {% if 'Normal' not in row[2] %}text-orange-600{% else %}text-green-600{% endif %}">
+                                {{ row[2] }}
+                            </span>
+                            <p class="text-[10px] text-slate-400">Confianza: {{ row[3] }}%</p>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="text-slate-400 italic text-center py-10">No hay registros recientes.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('medicalChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut', // Cambiado a dona para mejor visualización médica
+                data: {
+                    labels: ['Sanos', 'Patologías'],
+                    datasets: [{
+                        data: [{{ stats.normal }}, {{ stats.positivos }}],
+                        backgroundColor: ['#10b981', '#f97316'],
+                        hoverOffset: 4,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            position: 'bottom',
+                            labels: { usePointStyle: true, padding: 20 }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        });
+    </script>
+</body>
+</html>

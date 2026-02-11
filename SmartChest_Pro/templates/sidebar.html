@@ -1,0 +1,60 @@
+<div class="flex flex-col h-screen bg-slate-900 text-slate-300 p-4 w-64 flex-shrink-0 border-r border-slate-800">
+    <div class="flex items-center gap-3 px-2 mb-10">
+        <div class="bg-blue-600 p-2 rounded-lg shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke-width="2.5"/>
+            </svg>
+        </div>
+        <span class="text-xl font-black text-white tracking-tighter">SmartChest</span>
+    </div>
+
+    <nav class="flex-1 space-y-1 overflow-y-auto pr-2 custom-scrollbar">
+        <a href="{{ url_for('dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition text-sm font-bold">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" stroke-width="2"/></svg>
+            <span>Dashboard</span>
+        </a>
+
+        {% if current_user.es_especialista %}
+            <a href="{{ url_for('bandeja_solicitudes') }}" class="flex items-center justify-between px-4 py-3 rounded-xl hover:bg-slate-800 transition group">
+                <div class="flex items-center gap-3">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-width="2"/></svg>
+                    <span class="font-bold text-sm">Solicitudes</span>
+                </div>
+                <span class="bg-blue-600 text-[9px] text-white px-1.5 py-0.5 rounded-md font-black">PRO</span>
+            </a>
+
+            <a href="{{ url_for('nuevo_analisis') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition text-blue-400 font-bold text-sm">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-width="2.5"/></svg>
+                <span>Nuevo Análisis</span>
+            </a>
+            
+            <a href="{{ url_for('pacientes.gestionar') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition font-bold text-sm">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-width="2"/></svg>
+                <span>Pacientes</span>
+            </a>
+        {% else %}
+            <a href="{{ url_for('subir_examen') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-emerald-500/10 text-emerald-400 transition font-bold text-sm">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke-width="2.5"/></svg>
+                <span>Enviar Solicitud</span>
+            </a>
+        {% endif %}
+
+        <a href="{{ url_for('historial') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition font-bold text-sm">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-width="2"/></svg>
+            <span>Historial Clínico</span>
+        </a>
+    </nav>
+
+    <div class="mt-auto border-t border-slate-800 pt-4 pb-2">
+        <a href="{{ url_for('auth.logout') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-red-500/10 text-red-400 transition font-bold text-sm">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke-width="2"/></svg>
+            <span>Cerrar Sesión</span>
+        </a>
+    </div>
+</div>
+
+<style>
+    .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+</style>

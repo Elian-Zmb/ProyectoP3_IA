@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>SmartChest - Carga de Radiografía</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f8fafc; }
+        .card-shadow { box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03); }
+        .drop-active { border-color: #254bdb; background-color: #eff4ff; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+    
+    {% include 'sidebar.html' %}
+
+    <main class="flex-1 p-8 overflow-y-auto">
+        <header class="mb-8">
+            <h2 class="text-3xl font-bold text-slate-800">Carga de Radiografía</h2>
+            <p class="text-slate-500">Sube y preprocesa imágenes de rayos X para el análisis de Deep Learning</p>
+        </header>
+
+        <form id="uploadForm" action="/procesar-imagen" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <div class="space-y-6">
+                <div class="bg-white p-6 rounded-2xl card-shadow border border-slate-100">
+                    <h3 class="font-bold text-slate-800 mb-4">Datos del Paciente</h3>
+                    <div class="relative"> <label class="text-[10px] font-bold text-slate-400 uppercase absolute left-4 top-2 z-20">Buscar Paciente (Nombre o Cédula)</label>
+                        
+                        <input type="text" id="pacienteSearch" autocomplete="off"
+                            placeholder="Escriba nombre o identificación..." 
+                            class="w-full pl-4 pr-10 pt-7 pb-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-slate-700 relative z-10">
+                        
+                        <input type="hidden" name="id_paciente" id="id_paciente_real" required>
+
+                        <div id="resultsList" class="hidden absolute left-0 right-0 bg-white border border-slate-200 mt-1 rounded-xl shadow-2xl z-50 max-h-60 overflow-y-auto">
+                            {% for p in lista_pacientes %}
+                            <div class="p-3 hover:bg-blue-50 cursor-pointer border-b border-slate-50 last:border-0 item-paciente" 
+                                data-id="{{ p[0] }}" 
+                                data-nombre="{{ p[1] }} {{ p[2] }}">
+                                <p class="text-sm font-bold text-slate-700">{{ p[1] }} {{ p[2] }}</p>
+                                <p class="text-[10px] text-slate-400 font-black uppercase">ID: {{ p[0] }}</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl card-shadow border border-slate-100">
+                    <h3 class="font-bold text-slate-800 mb-1">Archivo Digital</h3>
+                    <p class="text-xs text-slate-400 mb-6">Formatos admitidos: PNG, JPG, JPEG</p>
+                    
+                    <input type="file" id="fileInputReal" name="file" accept="image/*" class="hidden" required>
+                    
+                    <div id="dropZone" class="border-2 border-dashed border-slate-200 rounded-[1.5rem] p-12 text-center hover:border-blue-400 transition-all cursor-pointer mb-6 group">
+                        <div class="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                            <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                        </div>
+                        <p class="text-slate-600 font-bold">Arrastrar radiografía aquí</p>
+                        <p class="text-slate-400 text-xs mt-1">o haz clic para explorar archivos</p>
+                    </div>
+
+                    <div id="fileInfo" class="hidden animate-fade-in">
+                        <div class="flex items-center justify-between p-4 bg-blue-50 rounded-xl border border-blue-100 mb-6">
+                            <div class="flex items-center gap-3">
+                                <p id="fileName" class="text-xs font-bold text-blue-700 truncate w-40">archivo.jpg</p>
+                                <span id="fileSize" class="text-[10px] text-blue-400 font-bold">0.00 MB</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-[#1e40af] text-white py-4 rounded-xl font-bold hover:bg-blue-800 transition shadow-lg shadow-blue-100 flex items-center justify-center gap-3">
+                            <span>Iniciar Análisis de IA</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-width="2"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl card-shadow border border-slate-100 flex flex-col">
+                <h3 class="font-bold text-slate-800 mb-4">Previsualización de Diagnóstico</h3>
+                <div class="flex-1 bg-slate-900 rounded-[2rem] flex items-center justify-center overflow-hidden relative group">
+                    <img id="imgOriginal" class="hidden w-full h-full object-contain">
+                    <div id="scannerLine" class="hidden absolute top-0 left-0 w-full h-1 bg-blue-500 shadow-[0_0_15px_#3b82f6] z-10"></div>
+                    
+                    <div id="noImageText" class="text-center">
+                        <svg class="w-16 h-16 text-slate-800 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-width="2"></path></svg>
+                        <p class="text-slate-500 text-sm italic">Esperando imagen del tórax...</p>
+                    </div>
+                </div>
+                <div class="mt-6 p-4 bg-slate-50 rounded-xl">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase mb-2">Preprocesamiento sugerido</p>
+                    <div class="flex gap-3 text-[10px] font-bold text-slate-600">
+                        <span class="px-2 py-1 bg-white border border-slate-200 rounded-md">Resize 150x150</span>
+                        <span class="px-2 py-1 bg-white border border-slate-200 rounded-md">Grayscale</span>
+                        <span class="px-2 py-1 bg-white border border-slate-200 rounded-md">Normalization</span>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </main>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- ELEMENTOS DE CARGA DE ARCHIVO ---
+        const dropZone = document.getElementById('dropZone');
+        const fileInputReal = document.getElementById('fileInputReal');
+        const imgOriginal = document.getElementById('imgOriginal');
+        const scanner = document.getElementById('scannerLine');
+        const fileNameDisplay = document.getElementById('fileName');
+        const fileSizeDisplay = document.getElementById('fileSize');
+        const fileInfoBox = document.getElementById('fileInfo');
+        const noImageText = document.getElementById('noImageText');
+
+        // --- ELEMENTOS DEL BUSCADOR DE PACIENTES ---
+        const searchInput = document.getElementById('pacienteSearch');
+        const resultsList = document.getElementById('resultsList');
+        const hiddenInput = document.getElementById('id_paciente_real');
+        const items = document.querySelectorAll('.item-paciente');
+
+        // 1. LÓGICA DE CARGA DE IMAGEN
+        if (dropZone) {
+            dropZone.onclick = () => fileInputReal.click();
+
+            fileInputReal.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    fileNameDisplay.innerText = file.name;
+                    fileSizeDisplay.innerText = (file.size / (1024 * 1024)).toFixed(2) + " MB";
+                    fileInfoBox.classList.remove('hidden');
+                    
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        imgOriginal.src = event.target.result;
+                        imgOriginal.classList.remove('hidden');
+                        scanner.classList.remove('hidden');
+                        if (noImageText) noImageText.classList.add('hidden');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+
+            // Simulación de escaneo visual (Efecto de línea azul)
+            let scanPos = 0;
+            setInterval(() => {
+                if (scanner && !scanner.classList.contains('hidden')) {
+                    scanPos = (scanPos + 1) % 100;
+                    scanner.style.top = scanPos + "%";
+                }
+            }, 30);
+        }
+
+        // 2. LÓGICA DEL BUSCADOR DINÁMICO
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                const query = this.value.toLowerCase().trim();
+                let count = 0;
+
+                if (query.length > 0) {
+                    resultsList.classList.remove('hidden');
+                    
+                    items.forEach(item => {
+                        const nombre = item.getAttribute('data-nombre').toLowerCase();
+                        const id = item.getAttribute('data-id').toLowerCase();
+                        
+                        // Filtra por coincidencia en nombre o en ID
+                        if (nombre.includes(query) || id.includes(query)) {
+                            item.style.display = 'block';
+                            count++;
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+
+                    // Si no hay resultados después del filtro, ocultamos la caja
+                    if (count === 0) resultsList.classList.add('hidden');
+                } else {
+                    resultsList.classList.add('hidden');
+                }
+            });
+
+            // Al seleccionar un paciente de la lista
+            items.forEach(item => {
+                item.addEventListener('click', function() {
+                    const nombre = this.getAttribute('data-nombre');
+                    const id = this.getAttribute('data-id');
+                    
+                    // Actualizamos la interfaz
+                    searchInput.value = nombre;
+                    hiddenInput.value = id; // El ID real que irá al servidor
+                    
+                    resultsList.classList.add('hidden');
+                    
+                    // Feedback visual
+                    searchInput.classList.remove('bg-slate-50');
+                    searchInput.classList.add('bg-blue-50', 'border-blue-400');
+                });
+            });
+
+            // Cerrar la lista si el usuario hace clic fuera
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.relative')) {
+                    resultsList.classList.add('hidden');
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>

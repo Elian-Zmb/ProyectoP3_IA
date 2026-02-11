@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>SmartChest - Analizando con IA</title>
+    <style>
+        .brain-glow { filter: drop-shadow(0px 0px 20px rgba(59, 130, 246, 0.4)); }
+        .progress-bar-smooth { transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        @keyframes scan {
+            0% { transform: translateY(-100%); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(100%); opacity: 0; }
+        }
+        .scanner-line {
+            height: 3px;
+            background: linear-gradient(to right, transparent, #3b82f6, #60a5fa, #3b82f6, transparent);
+            animation: scan 2s infinite linear;
+            box-shadow: 0 0 15px #3b82f6;
+        }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden bg-[#f8fafc]">
+
+    {% include 'sidebar.html' %}
+
+    <main class="flex-1 overflow-y-auto p-10">
+        <header class="mb-6">
+            <h2 class="text-4xl font-bold text-slate-800 tracking-tight">Procesamiento Inteligente</h2>
+            <p class="text-slate-400 mt-1 font-medium">Arquitectura Multimodal: Imagen + Perfil Clínico</p>
+        </header>
+
+        <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-12 flex flex-col items-center justify-center min-h-[550px] relative overflow-hidden">
+            
+            <div class="absolute inset-0 pointer-events-none overflow-hidden opacity-20">
+                <div class="scanner-line w-full"></div>
+            </div>
+
+            <div class="mb-10 relative">
+                <div class="absolute inset-0 bg-blue-500 blur-[80px] opacity-20 rounded-full"></div>
+                <div class="relative bg-blue-50 p-8 rounded-full border border-blue-100">
+                    <svg class="w-24 h-24 text-blue-600 brain-glow animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v1.607a1 1 0 01-.525.872l-1.423.784a1 1 0 00-.525.872V10.5a1 1 0 01-.525.872l-1.423.784a1 1 0 00-.525.872v1.107m13.5-9.293v1.607a1 1 0 00.525.872l1.423.784a1 1 0 01.525.872V10.5a1 1 0 00.525.872l1.423.784a1 1 0 01.525.872v1.107m-9-6.143h3.5c1.105 0 2 .895 2 2v.5a2 2 0 01-2 2h-3.5a2 2 0 01-2-2v-.5c0-1.105.895-2 2-2z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+                        <circle cx="12" cy="12" r="9" opacity="0.2" />
+                    </svg>
+                </div>
+            </div>
+
+            <h3 class="text-3xl font-black text-slate-800 mb-2">Inferencia Multimodal</h3>
+            <p id="statusText" class="text-blue-500 font-bold text-[10px] uppercase tracking-[0.3em] mb-12">Cargando Pesos de DenseNet121...</p>
+
+            <div class="w-full max-w-xl">
+                <div class="flex justify-between mb-3 px-1">
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Correlación Clínica en Curso</span>
+                    <span id="percentText" class="text-sm font-black text-blue-700">0%</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-4 p-1 shadow-inner">
+                    <div id="aiBar" class="bg-blue-600 h-2 rounded-full progress-bar-smooth shadow-[0_0_15px_rgba(37,99,235,0.4)]" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="mt-16 grid grid-cols-2 gap-12">
+                <div class="flex items-center gap-4">
+                    <div class="p-3 bg-blue-50 rounded-2xl">
+                        <svg class="w-6 h-6 text-blue-600 animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-width="2.5" d="M12 4v2m0 12v2m8-8h-2M6 12H4"/></svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-[10px] font-black text-slate-400 uppercase">Input A</span>
+                        <span class="text-xs font-bold text-slate-700">Imagen Radiográfica</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="p-3 bg-emerald-50 rounded-2xl">
+                        <svg class="w-6 h-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-[10px] font-black text-slate-400 uppercase">Input B</span>
+                        <span class="text-xs font-bold text-slate-700">Perfil de Síntomas</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const bar = document.getElementById('aiBar');
+        const percent = document.getElementById('percentText');
+        const status = document.getElementById('statusText');
+        
+        const messages = [
+            "Normalizando píxeles (224x224)...",
+            "Extrayendo descriptores clínicos...",
+            "Concatenando capas de fusión...",
+            "Calculando probabilidad predictiva...",
+            "Generando mapa de calor Grad-CAM..."
+        ];
+
+        let progress = 0;
+        const interval = setInterval(() => {
+            if (progress >= 100) {
+                clearInterval(interval);
+                status.innerText = "¡Sincronización Completa!";
+                setTimeout(() => {
+                    window.location.href = "{{ url_for('ejecutar_prediccion') }}";
+                }, 800);
+            } else {
+                // Incremento realista
+                progress += Math.floor(Math.random() * 8) + 2;
+                if (progress > 100) progress = 100;
+                
+                bar.style.width = progress + '%';
+                percent.innerText = progress + '%';
+                
+                if (progress < 20) status.innerText = messages[0];
+                else if (progress < 40) status.innerText = messages[1];
+                else if (progress < 65) status.innerText = messages[2];
+                else if (progress < 85) status.innerText = messages[3];
+                else status.innerText = messages[4];
+            }
+        }, 200);
+    </script>
+</body>
+</html>

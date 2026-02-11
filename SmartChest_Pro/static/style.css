@@ -1,0 +1,58 @@
+/* Variables Globales para que todo sea igual */
+:root {
+    --azul-smart: #254bdb;
+    --azul-dark: #1e293b;
+    --fondo: #f8fafc;
+    --borde: #e2e8f0;
+    --texto-gris: #64748b;
+}
+
+/* Reset básico */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--fondo);
+    color: var(--azul-dark);
+}
+
+/* Estilo para todas las Cards (Reporte, Upload, Dashboard) */
+.card-smart {
+    background: white;
+    border-radius: 1rem;
+    border: 1px solid var(--borde);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    padding: 1.5rem;
+}
+
+/* Botones Unificados */
+.btn-primary {
+    background-color: var(--azul-smart);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.75rem;
+    font-weight: 700;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.btn-primary:hover {
+    background-color: #1e40af;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(37, 77, 219, 0.2);
+}
+
+/* Estilo para los títulos */
+h1, h2, h3 {
+    color: var(--azul-dark);
+    font-weight: 700;
+}

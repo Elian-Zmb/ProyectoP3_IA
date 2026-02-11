@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <title>SmartChest - Reporte Médico</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background:#f1f5f9; }
+        .report-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 3rem;
+            max-width: 800px;
+            margin: auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,.05);
+        }
+        @media print {
+            .no-print, #sidebar-container { display: none !important; }
+            body { background: white; }
+            .report-card { box-shadow: none; padding: 0; }
+        }
+    </style>
+</head>
+
+<body class="flex min-h-screen">
+
+    <div id="sidebar-container" class="w-64 flex-shrink-0 no-print"></div>
+
+    <main class="flex-1 p-8">
+        <div class="max-w-[800px] mx-auto flex justify-between mb-6 no-print">
+            <h2 class="text-xl font-bold text-slate-700">Reporte Médico</h2>
+            <div class="flex gap-3">
+                <button onclick="window.print()" class="bg-blue-600 text-white px-4 py-2 rounded-xl font-bold hover:bg-blue-700 transition">
+                    Imprimir
+                </button>
+                <button onclick="exportarPDF()" class="bg-green-600 text-white px-4 py-2 rounded-xl font-bold hover:bg-green-700 transition">
+                    Descargar PDF
+                </button>
+            </div>
+        </div>
+
+        <div id="pdfContent" class="report-card">
+            <div class="flex justify-between mb-10">
+                <div class="text-2xl font-bold text-blue-700">SmartChest</div>
+                <div class="text-sm font-bold text-slate-400">REF-{{ res.id_paciente }}</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-8 border-y py-6 mb-6">
+                <div>
+                    <p class="text-xs text-slate-400 uppercase font-bold">Paciente</p>
+                    <p class="font-bold text-slate-800">{{ res.id_paciente }}</p>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-400 uppercase font-bold">Diagnóstico IA</p>
+                    <p class="font-bold {{ 'text-red-600' if 'Neumonía' in res.diagnostico else 'text-green-600' }}">
+                        {{ res.diagnostico }} ({{ res.confianza }}%)
+                    </p>
+                </div>
+            </div>
+
+           <h4 class="text-xs font-bold text-slate-400 mb-3 uppercase">Imagen Analizada</h4>
+                <div class="bg-black rounded-xl overflow-hidden border">
+                    <img id="reportImage" 
+                        src="{{ url_for('static', filename='uploads/' + res.get('ruta', 'placeholder.jpg')) }}" 
+                        class="w-full max-h-[400px] object-contain border rounded-xl"
+                        alt="Radiografía">
+                </div>
+
+            <h4 class="font-bold text-slate-800 mb-2">Observaciones del Modelo</h4>
+            <p class="text-slate-600 leading-relaxed">
+                {% if 'Neumonía' in res.diagnostico %}
+                    Se detectan opacidades focales compatibles con consolidación alveolar. El modelo de Deep Learning sugiere una alta probabilidad de neumonía. Se recomienda correlación clínica inmediata.
+                {% else %}
+                    No se observan opacidades ni consolidaciones significativas en los campos pulmonares. El parénquima presenta transparencia normal según el análisis de visión por computadora.
+                {% endif %}
+            </p>
+
+            <footer class="mt-10 pt-4 border-t text-center text-[10px] text-slate-400">
+                Este documento es un reporte preliminar generado por Inteligencia Artificial (SmartChest). 
+                Debe ser validado por un profesional de la salud. <br> Generado el 2026.
+            </footer>
+        </div>
+    </main>
+
+    <script src="/static/sidebar.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            if(typeof cargarSidebar === "function") cargarSidebar();
+        });
+
+        // Función para exportar a PDF real
+        async function exportarPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'pt', 'a4');
+            const element = document.getElementById('pdfContent');
+
+            // Capturamos el div como imagen para mantener el diseño de Tailwind
+            const canvas = await html2canvas(element, { scale: 2 });
+            const imgData = canvas.toDataURL('image/png');
+            
+            const imgProps = doc.getImageProperties(imgData);
+            const pdfWidth = doc.internal.pageSize.getWidth();
+            const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+            doc.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+            doc.save(`Reporte_SmartChest_{{ res.id_paciente }}.pdf`);
+        }
+    </script>
+</body>
+</html>
